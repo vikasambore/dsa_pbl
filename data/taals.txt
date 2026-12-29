@@ -1,0 +1,5 @@
+# name|total_matras|vibhag_sizes_csv|markers_csv|theka_csv|vilambit_csv (editable starter patterns)
+Teentaal|16|4,4,4,4|S,T2,K,T3|Dha,Dhin,Dhin,Dha,Dha,Dhin,Dhin,Dha,Dha,Tin,Tin,Ta,Ta,Dhin,Dhin,Dha|Dha,-,Dhin,Dhin,Dha,-,Dha,Dhin,Dhin,Dha,Tin,-,Ta,-,Dhin,Dha
+Jhaptal|10|2,3,2,3|S,T2,K,T3|Dhi,Na,Dhi,Dhi,Na,Ti,Na,Dhi,Dhi,Na|Dhi,-,Na,Dhi,Dhi,Na,-,Ti,Na,Dhi
+Ektaal|12|2,2,2,2,2,2|S,K,T2,K,T3,T4|Dhin,Dhin,DhaGe,Tirakita,Tu,Na,Kat,Ta,DhaGe,Tirakita,Dhi,Na|Dhin,-,Dhin,DhaGe,Tirakita,-,Tu,Na,Kat,Ta,Dhi,Na
+Rupak|7|3,2,2|S,T2,T3|Tin,Tin,Na,Dhi,Na,Dhi,Na|Tin,-,Tin,Na,Dhi,-,Na

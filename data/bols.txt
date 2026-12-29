@@ -1,0 +1,23 @@
+# Canonical bol vocabulary for Trie autocomplete
+-
+Dha
+DhaGe
+Dhi
+Dhin
+DhinNa
+Ga
+Ge
+Ghe
+Ka
+Kat
+Ke
+Na
+Ne
+Re
+Ta
+Te
+Ti
+Tin
+Tirakita
+Tu
+Tun

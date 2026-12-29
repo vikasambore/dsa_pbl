@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla Notebook — Composition Manager</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="homeLink" title="Back to Taals">
+      <div class="brand-mark"><span>धा</span></div>
+      <div>
+        <h1>Tabla Notebook</h1>
+        <span class="subtitle">Composition &amp; Taal Studio · CS233AI</span>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      <button class="nav-btn" data-drawer="search">Search</button>
+      <button class="nav-btn" data-drawer="practice">Practice <span class="count-pill" id="practiceCount">0</span></button>
+      <button class="nav-btn" data-drawer="tools">Tools</button>
+      <button class="nav-btn" data-drawer="stats">DS Stats</button>
+      <span class="nav-sep"></span>
+      <button class="nav-btn icon-btn" id="undoBtn" title="Undo (LIFO Stack)">Undo <span class="count-pill" id="undoBadge">0</span></button>
+      <button class="nav-btn icon-btn" id="redoBtn" title="Redo (LIFO Stack)">Redo <span class="count-pill" id="redoBadge">0</span></button>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb" id="breadcrumb"></div>
+
+    <!-- VIEW 1: Home / Taals Picker -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <h2>Choose a Taal</h2>
+        <p>Explore the base theka, practice the vilambit variation, or compose peshkar, kayada, and rela with paltas &amp; tihais.</p>
+      </div>
+      <div class="taal-grid" id="taalGrid"></div>
+    </section>
+
+    <!-- VIEW 2: Taal Hub -->
+    <section id="view-taal" class="view hidden">
+      <div class="hub-head">
+        <div>
+          <h2 id="hubTaalName">Teentaal</h2>
+          <p class="muted" id="hubTaalMeta"></p>
+        </div>
+        <div class="legend">
+          <span class="leg sam">X Sam</span>
+          <span class="leg tali">2,3 Tali</span>
+          <span class="leg khali">0 Khali</span>
+        </div>
+      </div>
+
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="theka">
+          <span class="mode-kicker">Base Cycle</span>
+          <strong>Main Theka</strong>
+          <span class="mode-desc">Barabar bols grouped by vibhag with the circular cycle ring.</span>
+        </button>
+        <button class="mode-card" data-mode="vilambit">
+          <span class="mode-kicker">Slow Elaboration</span>
+          <strong>Vilambit Variation</strong>
+          <span class="mode-desc">View or customize the slow-tempo pattern for this taal.</span>
+        </button>
+        <button class="mode-card" data-mode="compose">
+          <span class="mode-kicker">Create &amp; Grow</span>
+          <strong>Compose</strong>
+          <span class="mode-desc">Peshkar, Kayada, Rela, and Tihai with paltas &amp; sam validation.</span>
+        </button>
+      </div>
+
+      <!-- Mode Panel: Main Theka -->
+      <div class="sheet hidden" id="panel-theka">
+        <div class="sheet-head">
+          <h3>Main Theka (Barabar)</h3>
+          <span class="ds-tag">Circular Linked List</span>
+        </div>
+        <div id="thekaGrid"></div>
+        <div class="ring-layout">
+          <div class="cycle-ring" id="cycleRing"></div>
+          <div class="ring-notes">
+            <h4>Endless Cycle</h4>
+            <p id="cycleNote"></p>
+            <div class="wrap-trace" id="wrapTrace"></div>
+            <div class="row-gap" style="margin-top:10px;">
+              <button class="btn small" id="stepBeatBtn">Step Next Beat &rarr;</button>
+              <button class="btn small" id="autoPulseBtn">Play Visual Tempo</button>
+              <select id="bpmSelect" style="width:auto;padding:5px 8px;font-size:0.78rem;">
+                <option value="60">60 BPM</option>
+                <option value="80" selected>80 BPM</option>
+                <option value="110">110 BPM</option>
+                <option value="140">140 BPM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Panel: Vilambit Variation -->
+      <div class="sheet hidden" id="panel-vilambit">
+        <div class="sheet-head">
+          <div>
+            <h3>Vilambit Variation</h3>
+            <p class="muted small-p">Editable starter pattern — adjust bols below to match your gharana or class notes.</p>
+          </div>
+          <button class="btn" id="toggleVilEditBtn">Edit Pattern</button>
+        </div>
+        <div id="vilambitGrid"></div>
+        <div class="vil-editor hidden" id="vilEditor">
+          <label for="vilInput">Comma-separated bols (exact matra count required)</label>
+          <input type="text" id="vilInput" />
+          <div class="row-gap" style="margin-top:8px;">
+            <button class="btn btn-primary" id="saveVilBtn">Apply Vilambit</button>
+            <button class="btn" id="cancelVilBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Panel: Compose (Peshkar / Kayada / Rela / Tihai) -->
+      <div class="sheet hidden" id="panel-compose">
+        <div class="sheet-head">
+          <div class="form-tabs" id="formTabs">
+            <button class="form-tab active" data-kind="KAYADA">Kayada</button>
+            <button class="form-tab" data-kind="PESHKAR">Peshkar</button>
+            <button class="form-tab" data-kind="RELA">Rela</button>
+            <button class="form-tab" data-kind="TIHAI">Tihai</button>
+          </div>
+          <button class="btn btn-primary" id="newInFormBtn">+ New Kayada</button>
+        </div>
+        <div class="comp-cards" id="composeList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Focused Composition Workspace -->
+    <section id="view-workspace" class="view hidden">
+      <div class="sheet">
+        <div class="ws-head">
+          <div>
+            <div class="title-row">
+              <h2 id="wsTitle">Composition</h2>
+              <span class="kind-badge" id="wsKind"></span>
+            </div>
+            <p class="muted" id="wsMeta"></p>
+          </div>
+          <div class="row-gap wrap-row">
+            <button class="btn" id="exportBtn">Export .txt</button>
+            <button class="btn btn-danger" id="deleteCompBtn">Delete</button>
+          </div>
+        </div>
+
+        <div class="validation-banner" id="wsValidation"></div>
+
+        <div class="meta-strip">
+          <label>Start Matra <input type="number" id="metaStart" min="1" /></label>
+          <label>Layakari
+            <select id="metaLayakari">
+              <option value="1">1x Barabar</option>
+              <option value="2">2x Dugun</option>
+              <option value="3">3x Tigun</option>
+              <option value="4">4x Chaugun</option>
+            </select>
+          </label>
+          <label id="metaRepeatWrap">Repeat <input type="number" id="metaRepeat" min="1" max="5" /></label>
+          <label id="metaGapWrap">Gap (Dam) <input type="number" id="metaGap" min="0" max="16" /></label>
+          <button class="btn" id="applyMetaBtn" style="align-self:flex-end;">Update</button>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>Beat Grid</h3>
+          <span class="ds-tag">Timeline + CLL</span>
+        </div>
+        <div id="wsTimeline"></div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>Bols</h3>
+          <span class="ds-tag">Doubly Linked List</span>
+        </div>
+        <div class="bol-strip" id="wsBolStrip"></div>
+
+        <div class="quick-pad" id="quickPad">
+          <span class="pad-label">Quick bol:</span>
+        </div>
+
+        <div class="editor-row">
+          <div class="editor-input-wrap">
+            <input type="text" id="bolInput" placeholder="Type bol (Dha, Dhin, Tirakita, -)" />
+            <div class="chip-wrap" id="editorSuggestions"></div>
+          </div>
+          <div class="row-gap wrap-row">
+            <button class="btn" id="cursorLeftBtn">&larr; Prev</button>
+            <button class="btn" id="cursorRightBtn">Next &rarr;</button>
+            <button class="btn" id="insertBeforeBtn">+ Before</button>
+            <button class="btn" id="insertAfterBtn">+ After</button>
+            <button class="btn btn-primary" id="editBolBtn">Replace</button>
+            <button class="btn btn-danger" id="deleteBolBtn">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>Paltas &amp; Tihais</h3>
+          <div class="row-gap">
+            <button class="btn" id="addPaltaBtn">+ Add Palta</button>
+            <button class="btn" id="addTihaiBtn">+ Add Tihai</button>
+          </div>
+        </div>
+        <div class="comp-cards" id="wsChildren"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Drawer for Search / Practice / Tools / DS Stats -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Tools</h3>
+        <button class="btn small" id="drawerCloseBtn">Close</button>
+      </div>
+
+      <div class="drawer-panel hidden" id="drawer-search">
+        <div class="drawer-section">
+          <div class="sheet-head">
+            <h4>Exact Lookup</h4>
+            <span class="ds-tag">Hash Table</span>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="hashInput" placeholder="e.g. Teentaal Kayada 1" />
+            <button class="btn btn-primary" id="hashBtn">Find</button>
+          </div>
+          <p class="lookup-msg" id="hashResult"></p>
+        </div>
+
+        <div class="drawer-section">
+          <div class="sheet-head">
+            <h4>Bol Autocomplete &amp; Prefix Search</h4>
+            <span class="ds-tag">Trie</span>
+          </div>
+          <input type="text" id="trieInput" placeholder="Type prefix: Dh, Ti, Ta..." />
+          <div class="chip-wrap" id="trieBols"></div>
+          <div class="trie-comps" id="trieComps"></div>
+        </div>
+      </div>
+
+      <div class="drawer-panel hidden" id="drawer-practice">
+        <div class="sheet-head">
+          <h4>Most Neglected Pieces</h4>
+          <span class="ds-tag">Max-Heap</span>
+        </div>
+        <p class="muted small-p">Ranked by days since last practice, difficulty, and rehearsal count (Day <span id="dayLabel">15</span>).</p>
+        <div id="practiceList"></div>
+      </div>
+
+      <div class="drawer-panel hidden" id="drawer-tools">
+        <div class="drawer-section">
+          <div class="sheet-head">
+            <h4>Tihai Calculator</h4>
+            <span class="ds-tag">3L + 2D</span>
+          </div>
+          <div class="form-grid">
+            <label>Taal <select id="calcTaal"></select></label>
+            <label>Start Matra <input type="number" id="calcStart" value="1" min="1" /></label>
+            <label>Max Avartans <input type="number" id="calcAvartans" value="1" min="1" max="4" /></label>
+            <label>Max Gap <input type="number" id="calcGap" value="4" min="0" max="8" /></label>
+          </div>
+          <button class="btn btn-primary" id="calcBtn" style="margin-top:10px;width:100%;">Solve Valid Tihais</button>
+          <div id="calcResults" class="calc-results"></div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="sheet-head">
+            <h4>Stroke Density Range Query</h4>
+            <span class="ds-tag">Segment Tree</span>
+          </div>
+          <p class="muted small-p">Counts active (non-rest) strokes between matra L and R in the selected composition.</p>
+          <div class="form-grid">
+            <label>From Matra (L) <input type="number" id="rqL" value="1" min="1" /></label>
+            <label>To Matra (R) <input type="number" id="rqR" value="8" min="1" /></label>
+          </div>
+          <button class="btn" id="rqBtn" style="margin-top:10px;width:100%;">Query Range</button>
+          <div id="rqResult" class="rq-result"></div>
+        </div>
+      </div>
+
+      <div class="drawer-panel hidden" id="drawer-stats">
+        <div class="sheet-head">
+          <h4>Live Data Structure Inspector</h4>
+          <span class="ds-tag">C++17</span>
+        </div>
+        <table class="stats-table" id="statsTable"></table>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: New Composition / Variation -->
+  <div class="modal-backdrop hidden" id="compModal">
+    <div class="modal">
+      <div class="sheet-head">
+        <h3 id="compModalTitle">New Composition</h3>
+        <button class="btn small" id="compModalClose">Close</button>
+      </div>
+      <form id="compForm">
+        <input type="hidden" id="formParentId" value="-1" />
+        <label>Title <input type="text" id="formTitle" required placeholder="e.g. Palta 2" /></label>
+        <div class="form-grid">
+          <label>Form
+            <select id="formKind">
+              <option value="KAYADA">Kayada</option>
+              <option value="PESHKAR">Peshkar</option>
+              <option value="RELA">Rela</option>
+              <option value="PALTA">Palta</option>
+              <option value="TIHAI">Tihai</option>
+              <option value="TUKDA">Tukda</option>
+              <option value="MUKDA">Mukda</option>
+            </select>
+          </label>
+          <label>Taal <select id="formTaal"></select></label>
+          <label>Start Matra <input type="number" id="formStart" value="1" min="1" /></label>
+          <label>Layakari
+            <select id="formLayakari">
+              <option value="1">1x Barabar</option>
+              <option value="2">2x Dugun</option>
+              <option value="3">3x Tigun</option>
+              <option value="4">4x Chaugun</option>
+            </select>
+          </label>
+          <label>Repeat <input type="number" id="formRepeat" value="1" min="1" max="5" /></label>
+          <label>Gap (Dam) <input type="number" id="formGap" value="0" min="0" max="16" /></label>
+        </div>
+        <label>Difficulty (1-5) <input type="number" id="formDiff" value="2" min="1" max="5" /></label>
+        <label>Bols (comma-separated)
+          <input type="text" id="formBols" required value="Dha,Dhin,Dha,Ge,Dha" />
+        </label>
+        <div class="row-gap" style="justify-content:flex-end;margin-top:6px;">
+          <button type="submit" class="btn btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Define New Taal -->
+  <div class="modal-backdrop hidden" id="taalModal">
+    <div class="modal">
+      <div class="sheet-head">
+        <h3>Define New Taal</h3>
+        <button class="btn small" id="taalModalClose">Close</button>
+      </div>
+      <form id="taalForm">
+        <div class="form-grid">
+          <label>Taal Name <input type="text" id="tName" required placeholder="e.g. Dadra" /></label>
+          <label>Total Matras <input type="number" id="tTotal" required value="6" min="2" max="32" /></label>
+        </div>
+        <div class="form-grid">
+          <label>Vibhag Sizes <input type="text" id="tVibhags" required value="3,3" placeholder="e.g. 3,3" /></label>
+          <label>Markers <input type="text" id="tMarkers" required value="S,K" placeholder="S,K,T2,T3" /></label>
+        </div>
+        <label>Main Theka (comma-separated)
+          <input type="text" id="tTheka" required value="Dha,Dhi,Na,Dha,Tu,Na" />
+        </label>
+        <label>Vilambit Variation (optional, comma-separated)
+          <input type="text" id="tVilambit" placeholder="Leave blank to copy main theka" />
+        </label>
+        <div class="row-gap" style="justify-content:flex-end;margin-top:6px;">
+          <button type="submit" class="btn btn-primary">Add Taal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
